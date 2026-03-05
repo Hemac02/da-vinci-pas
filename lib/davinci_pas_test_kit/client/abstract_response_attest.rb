@@ -13,9 +13,9 @@ module DaVinciPASTestKit
       config.options[:workflow_tag]
     end
 
-    def attest_message
+    def attest_message 
       config.options[:attest_message]
-    end
+    end 
 
     def workflow_name
       case workflow_tag
@@ -26,7 +26,7 @@ module DaVinciPASTestKit
       when PENDED_WORKFLOW_TAG
         'Pended'
       end
-    end
+    end 
 
     run do
       wait(

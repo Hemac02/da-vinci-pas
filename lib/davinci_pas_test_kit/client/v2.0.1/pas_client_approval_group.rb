@@ -27,11 +27,11 @@ module DaVinciPASTestKit
            title: 'Check that the client registers the request as approved (Attestation)',
            description: %(
              This test provides the tester an opportunity to observe their client following
-             the receipt of the approved response and attest that users are able to determine
+             the receipt of the approved response and attest that users are able to determine 
              that the response has been approved.
            ),
            config: { options: {
-             workflow_tag: APPROVAL_WORKFLOW_TAG,
+             workflow_tag: APPROVAL_WORKFLOW_TAG, 
              attest_message: "I attest that the client system displays the submitted claim as 'approved' meaning " \
                              'that the user can proceed with ordering or providing the requested service.'
            } }

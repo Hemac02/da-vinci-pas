@@ -27,10 +27,15 @@ module DaVinciPASTestKit
     def tags
       operation_tag = operation == 'submit' ? SUBMIT_TAG : INQUIRE_TAG
       workflow_tag = WORKFLOW_TAG_MAP[workflow]
+      
+      must_support_tag =
+        test.id.to_s.include?('must_support') ? 'must_support_workflow' : nil
 
-      return [operation_tag, workflow_tag] if workflow_tag.present?
+      tags = [operation_tag]
+      tags << workflow_tag if workflow_tag.present?
+      tags << must_support_tag if must_support_tag.present?
 
-      [operation_tag]
+      tags
     end
 
     def workflow
@@ -63,6 +68,41 @@ module DaVinciPASTestKit
         handle_missing_required_elements(claim_entry, response)
         return
       end
+  
+
+  # Count previous requests of same operation
+  if test.id.to_s.include?('must_support')
+  previous_requests =
+    test_run.test_session.requests.select do |r|
+      r.tags&.include?('must_support_workflow') &&
+        r.tags&.include?(operation == 'submit' ? SUBMIT_TAG : INQUIRE_TAG)
+    end
+
+  n = previous_requests.length
+
+  input_name = operation == 'submit' ? 'submit_responses' : 'inquire_responses'
+
+  input_array = JSON.parse(result.input_json || '[]') rescue []
+
+  input_value =
+    input_array.find { |i| i['name'] == input_name }&.dig('value')
+
+  responses =
+    if input_value.present?
+      JSON.parse(input_value) rescue []
+    else
+      []
+    end
+
+  if responses.present? && n <= responses.length
+    response_bundle_json =
+      update_tester_provided_response(responses[n - 1], claim_full_url)
+
+    response.body = response_bundle_json
+    return
+  end
+end
+
 
       user_inputted_response = UserInputResponse.user_inputted_response(test, operation, result)
       if user_inputted_response.present?
